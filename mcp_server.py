@@ -81,6 +81,28 @@ TOOLS = [
         },
     },
     {
+        "name": "exit_pressure",
+        "description": (
+            "Exit pressure for one Solana token: the round-trip cost of a fixed "
+            "0.01 SOL position sampled every 15 minutes, with the drift over the "
+            "last hour and day. Answers whether an exit that looked cheap is "
+            "getting more expensive while the price is flat. $0.005 USDC unless "
+            "an EXIT_TRIAL_KEY is configured; the free snapshot across 15 tokens "
+            "is at /radar."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mint": {"type": "string",
+                         "description": "Solana mint address (base58)."},
+                "hours": {"type": "integer", "default": 24, "minimum": 1,
+                          "maximum": 168,
+                          "description": "How far back to read, in hours."},
+            },
+            "required": ["mint"],
+            "additionalProperties": False,
+        },
+    },
+    {
         "name": "wallet_scan",
         "description": (
             "Free. Every token position in a wallet, each quoted at the size "
@@ -167,6 +189,13 @@ def call_tool(name, args):
             sol = float(args.get("sol") or 0.01)
             out = paid(q(f"{BASE}/v1/exit/batch",
                          mints=",".join(mints), sol=sol))
+        elif name == "exit_pressure":
+            mint = str(args.get("mint") or "").strip()
+            if len(mint) < 32:
+                raise ToolError("`mint` must be a base58 mint address")
+            hours = int(args.get("hours") or 24)
+            out = paid(q(f"{BASE}/v1/radar", mint=mint,
+                         hours=max(1, min(hours, 168))))
         elif name == "wallet_scan":
             wallet = str(args.get("wallet") or "").strip()
             if len(wallet) < 32:

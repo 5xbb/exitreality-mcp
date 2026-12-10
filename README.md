@@ -9,12 +9,13 @@ delegate, frozen default state.
 A token can quote a 0.0% sell and still be unsellable. This is the check for
 that.
 
-Three tools, one file, no dependencies:
+Four tools, one file, no dependencies:
 
 | tool | what it answers | price |
 |---|---|---|
 | `exit_quote` | one token: round-trip cost, sell-side risks, size sweep | $0.005 USDC |
 | `exit_batch` | 2–8 tokens, each with its own report or error | $0.005 USDC total |
+| `exit_pressure` | one token over time: round-trip cost sampled every 15 minutes, with 1h/24h drift | $0.005 USDC |
 | `wallet_scan` | every position a wallet holds, at the size held, plus rent locked in empty token accounts | free |
 
 ## Install
